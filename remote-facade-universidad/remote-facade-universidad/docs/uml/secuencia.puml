@@ -1,0 +1,30 @@
+@startuml secuencia
+title Remote Facade - Consulta del resumen
+actor Estudiante as U
+participant AplicacionMovil as A
+participant ProxyRed as P
+participant FachadaEstudianteImpl as F
+participant RepositorioEstudiantes as R
+participant "Estudiante (dominio)" as E
+participant EnsambladorResumen as S
+
+U -> A : mostrarResumen(matricula)
+A -> P : consultarResumen(matricula)
+== un solo viaje por la red ==
+P -> F : consultarResumen(matricula)
+F -> R : buscar(matricula)
+R --> F : Optional<Estudiante>
+alt existe
+  F -> S : ensamblar(estudiante)
+  S -> E : getters, totalCreditos(), calcularPromedio()
+  E --> S : datos
+  S --> F : ResumenEstudianteDTO
+  F --> P : ResumenEstudianteDTO
+  P --> A : copia serializada
+  A --> U : resumen en pantalla
+else no existe
+  F --> P : ErrorRemoto(NO_ENCONTRADO)
+  P --> A : ErrorRemoto
+  A --> U : error controlado
+end
+@enduml

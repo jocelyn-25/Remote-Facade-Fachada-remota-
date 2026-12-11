@@ -1,0 +1,60 @@
+@startuml clases
+skinparam classAttributeIconSize 0
+title Remote Facade - Diagrama de clases
+
+package cliente {
+  class AplicacionMovil {
+    +mostrarResumen(matricula)
+    +cambiarContacto(matricula, correo, telefono)
+  }
+}
+package fachada {
+  interface FachadaEstudiante <<remota>> {
+    +consultarResumen(matricula): ResumenEstudianteDTO
+    +actualizarContacto(c: ContactoDTO): ResumenEstudianteDTO
+  }
+  class FachadaEstudianteImpl
+  class EnsambladorResumen {
+    ~ensamblar(e: Estudiante)
+  }
+}
+package remoto {
+  class ProxyRed {
+    -llamadas: int
+    +getLlamadas()
+  }
+  class ErrorRemoto {
+    -codigo: String
+  }
+}
+package dto {
+  class ResumenEstudianteDTO <<record>>
+  class MateriaDTO <<record>>
+  class ContactoDTO <<record>>
+}
+package dominio {
+  class RepositorioEstudiantes {
+    +buscar(matricula)
+  }
+  class Estudiante {
+    +actualizarContacto()
+    +calcularPromedio()
+    +totalCreditos()
+  }
+  class Materia
+}
+
+AplicacionMovil --> FachadaEstudiante
+FachadaEstudiante <|.. ProxyRed
+FachadaEstudiante <|.. FachadaEstudianteImpl
+ProxyRed --> FachadaEstudiante : delega
+FachadaEstudianteImpl --> RepositorioEstudiantes
+FachadaEstudianteImpl ..> EnsambladorResumen
+EnsambladorResumen ..> Estudiante
+EnsambladorResumen ..> ResumenEstudianteDTO : crea
+ResumenEstudianteDTO *-- MateriaDTO
+FachadaEstudiante ..> ContactoDTO
+FachadaEstudiante ..> ErrorRemoto : lanza
+RepositorioEstudiantes o-- Estudiante
+Estudiante o-- Materia
+@enduml
